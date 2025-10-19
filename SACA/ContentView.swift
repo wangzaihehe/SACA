@@ -8,14 +8,39 @@
 import SwiftUI
 
 struct ContentView: View {
+    @State private var selectedTab = 0
+    @State private var showingGuide = false
+    @StateObject private var sharedStorageManager = TicketStorageManager()
+    
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        TabView(selection: $selectedTab) {
+            GenerateQRView(storageManager: sharedStorageManager)
+                .tabItem {
+                    Image(systemName: "qrcode")
+                    Text("生成二维码")
+                }
+                .tag(0)
+            
+            ScanQRView(storageManager: sharedStorageManager)
+                .tabItem {
+                    Image(systemName: "qrcode.viewfinder")
+                    Text("扫码验证")
+                }
+                .tag(1)
         }
-        .padding()
+        .accentColor(.blue)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button(action: {
+                    showingGuide = true
+                }) {
+                    Image(systemName: "questionmark.circle")
+                }
+            }
+        }
+        .sheet(isPresented: $showingGuide) {
+            AppUsageGuide()
+        }
     }
 }
 
